@@ -35,8 +35,8 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           dotnet-sonarscanner begin
-          /k:"[REEMPLAZAR_CON_TU_PROJECT_KEY]"
-          /o:"[REEMPLAZAR_CON_TU_ORGANIZATION_KEY]"
+          /k:"[Marchin0145_Dsw2025Tpi]"
+          /o:"[marchin0145]"
           /d:sonar.token="${env:SONAR_TOKEN}"
           /d:sonar.cs.opencover.reportsPaths="**/TestResults/**/coverage.opencover.xml"
           /d:sonar.exclusions="**/bin/**,**/obj/**,**/Migrations/**"
