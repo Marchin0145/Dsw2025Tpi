@@ -38,7 +38,7 @@ namespace Dsw2025Tpi.Application.Services
 
             if (customer is null)
             {
-                throw new NotFoundEntityException($"Usuario no encontrado");
+                throw new CustomerNotFoundException($"Usuario no encontrado");
             }
 
             var items = new List<OrderItem>();
@@ -48,11 +48,19 @@ namespace Dsw2025Tpi.Application.Services
             foreach (var item in request.orderItems)
             {
                 var producto = await _repository.GetById<Product>(item.productId);
-                if (producto is null || item.quantity < 0 || producto.StockQuantity < item.quantity || !(producto.IsActive))
+                if (producto is null || item.quantity < 0 || !(producto.IsActive))
                 {
                     throw new ArgumentException("valores incompletos o erroneos en productos");
                 }
-                items.Add(new OrderItem(orden.Id, item.productId, producto, item.quantity, item.currentUnitPrice));
+                if (producto.StockQuantity < item.quantity)
+                {
+                    throw new InsufficientStockException($"Stock insuficiente para el producto {producto.Name}. Disponible: {producto.StockQuantity}, Solicitado: {item.quantity}");
+                }
+                var orderItem = new OrderItem(orden.Id, item.productId, producto, item.quantity, item.currentUnitPrice)
+                {
+                    Subtotal = item.quantity * item.currentUnitPrice
+                };
+                items.Add(orderItem);
                 itemsResponse.Add(new OrderItemModel.ResponseOrderItem(item.productId, item.quantity, producto.Description, item.currentUnitPrice, item.quantity * item.currentUnitPrice));
                 producto.StockQuantity -= item.quantity;
                 await _repository.Update(producto);
